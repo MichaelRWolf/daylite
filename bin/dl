@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# dl: start Claude Code in the Daylite repo.
+#
+# No args:      interactive session, opened with /color orange.
+# Bare words:   all words joined into one prompt, run with `claude -p`, then exit.
+# -p TEXT:      each -p is its own prompt, run in order, then exit.
+#               Use -p for every prompt when giving more than one.
+#
+# Examples:
+#   dl                          interactive
+#   dl summarize open tasks     one prompt
+#   dl -p "one" -p "two"        two prompts
+
+set -euo pipefail
+
+readonly DAYLITE_DIR="$HOME/repos/daylite"
+
+cd "$DAYLITE_DIR" || exit 1
+
+prompts=()
+words=()
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    -p)
+      [ "$#" -ge 2 ] || { echo "dl: -p needs a prompt" >&2; exit 2; }
+      prompts+=("$2")
+      shift 2
+      ;;
+    *)
+      words+=("$1")
+      shift
+      ;;
+  esac
+done
+
+if [ "${#words[@]}" -gt 0 ]; then
+  if [ "${#prompts[@]}" -gt 0 ]; then
+    echo "dl: bare words and -p cannot be mixed" >&2
+    exit 2
+  fi
+  prompts=("${words[*]}")
+fi
+
+if [ "${#prompts[@]}" -eq 0 ]; then
+  exec claude "/color orange"
+fi
+
+status=0
+for prompt in "${prompts[@]}"; do
+  claude -p "$prompt" || status=$?
+done
+exit "$status"
