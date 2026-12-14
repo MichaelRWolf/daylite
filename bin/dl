@@ -46,6 +46,13 @@ if [ "${#prompts[@]}" -eq 0 ]; then
   exec claude "/color orange"
 fi
 
+# Refuse before running anything, so a bad prompt never starts a partial batch.
+for prompt in "${prompts[@]}"; do
+  case "$prompt" in
+    /*) echo "dl: refusing prompt starting with /: $prompt" >&2; exit 2 ;;
+  esac
+done
+
 status=0
 for prompt in "${prompts[@]}"; do
   claude -p "$prompt" || status=$?
