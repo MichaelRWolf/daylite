@@ -5,11 +5,13 @@
 # Bare words:   all words joined into one prompt, run with `claude -p`, then exit.
 # -p TEXT:      each -p is its own prompt, run in order, then exit.
 #               Use -p for every prompt when giving more than one.
+# -i:           interactive. The one prompt opens the session, which stays open.
 #
 # Examples:
 #   dl                          interactive
 #   dl summarize open tasks     one prompt
 #   dl -p "one" -p "two"        two prompts
+#   dl -i review the open tasks interactive, first prompt opens the session
 
 set -euo pipefail
 
@@ -19,9 +21,14 @@ cd "$DAYLITE_DIR" || exit 1
 
 prompts=()
 words=()
+interactive=0
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
+    -i)
+      interactive=1
+      shift
+      ;;
     -p)
       [ "$#" -ge 2 ] || { echo "dl: -p needs a prompt" >&2; exit 2; }
       prompts+=("$2")
@@ -52,6 +59,14 @@ for prompt in "${prompts[@]}"; do
     /*) echo "dl: refusing prompt starting with /: $prompt" >&2; exit 2 ;;
   esac
 done
+
+if [ "$interactive" -eq 1 ]; then
+  if [ "${#prompts[@]}" -gt 1 ]; then
+    echo "dl: -i takes one prompt" >&2
+    exit 2
+  fi
+  exec claude "${prompts[0]}"
+fi
 
 status=0
 for prompt in "${prompts[@]}"; do
