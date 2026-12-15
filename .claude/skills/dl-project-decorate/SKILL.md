@@ -14,6 +14,31 @@ Set a leading status symbol on Daylite project names. Change only the name. Neve
 - Edits `name` only. Never change status, dates, roles, notes, or keywords.
 - Never delete, unlink, or create records.
 
+## No arguments
+
+If the skill is called with no target, ask:
+
+`❓ Update project status for what projects?`
+
+Read the reply and resolve it to candidate projects:
+
+- Company: "all on XYZ corp" uses the company path in Step 1.
+- Contact: "all on Jane Doe" uses the contact path in Step 1.
+- Modified date: "modified today" uses `find-projects` with `modifyDateAfter` (and `modifyDateBefore` for a closed range).
+- Name or ID: uses `find-projects` with `searchText`, or the ID directly.
+
+If the reply matches nothing or is unclear, ask again. Do not guess.
+
+Present the candidates as a numbered list with a leading option for all of them:
+
+```text
+a) update all
+1) <ID> <status> <name>
+2) <ID> <status> <name>
+```
+
+Wait for a choice: a letter, a number, or a comma-separated list such as `1,3`. Only the chosen projects go on to Step 2.
+
 ## Conventions
 
 Prefix = the symbol, then one space, placed before the name.
@@ -39,16 +64,37 @@ Why: Daylite sorts by name, and each prefix's character value places its group a
 3. **Strip leading characters.** Remove every character before the first alphanumeric character (a letter or a digit). Keep that character and everything after it. Leave the rest of the name unchanged.
 4. **Build the updated name** as the status prefix from the table, one space, then the stripped name. For `new`, the updated name is the stripped name.
 5. **Skip unchanged projects.** If the updated name equals the original name, the project is unchanged. Do not edit it.
-6. **Record, then edit.** For each project that changes, record the undo entry in the session, then call `edit-project` with `id` and `name` only.
-7. **Verify each edit.** Check that the response's `name` matches what you sent and `status` is unchanged. If the status differs from the one you read, report it and do not change it back.
-8. **Show the result for review.** After all edits, always list every project in the run, whether it changed or not. Use this format:
+6. **Confirm large runs.** If more than 10 projects were selected, apply the Large runs rule before any edit.
+7. **Record, then edit.** For each project that changes, record the undo entry in the session, then call `edit-project` with `id` and `name` only.
+8. **Verify each edit.** Check that the response's `name` matches what you sent and `status` is unchanged. If the status differs from the one you read, report it and do not change it back.
+9. **Show the result for review.** After all edits, always list every project in the run, whether it changed or not. Use this format:
 
    | ID | Status | Original Name | Updated Name |
    |----|--------|---------------|--------------|
 
-   Put the updated name in the Updated Name column when the project changed. For an unchanged project, put the ditto mark `〃` (U+3003) in the Updated Name column.
+   Put the updated name in the Updated Name column when the project changed. For an unchanged project, put a double quote `"` in the Updated Name column.
 
-9. **Report** any failures, unchanged projects, status changes, and cancelled or deferred projects that need attention.
+   Sort the rows alphabetically (by Unicode code point, ASCII first) on the name Daylite will display: the updated name when the project changed, otherwise the original name. Sort on the full name, not on the status. This is the order Michael will see in Daylite, so the review table matches it.
+
+10. **Summarize and report.** Above the review table, show three counts:
+
+    ```text
+    Updated: <N>
+    Preserved: <N>
+    Total processed: <N>
+    ```
+
+    Updated counts projects whose name changed. Preserved counts projects left unchanged. Total processed counts every project selected in the run.
+
+    Then report any failures, status changes, and cancelled or deferred projects that need attention.
+
+## Large runs
+
+When more than 10 projects are selected, ask before any edit:
+
+`Update N projects? y/N`
+
+Proceed only on a positive answer: `y` or `yes`, in any case. Any other reply, including an empty one, cancels the run. Cancel with no edits and no undo records.
 
 ## Undo
 
