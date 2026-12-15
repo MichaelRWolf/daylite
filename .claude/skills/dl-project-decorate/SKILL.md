@@ -29,15 +29,16 @@ Read the reply and resolve it to candidate projects:
 
 If the reply matches nothing or is unclear, ask again. Do not guess.
 
-Present the candidates as a numbered list with a leading option for all of them:
+Present the candidates as a table. The first row is always `a` for all of them. Number the projects next. The last row is always `n` for none. Do not show IDs.
 
-```text
-a) update all
-1) <ID> <status> <name>
-2) <ID> <status> <name>
-```
+| Pick | Status | Name                  |
+|------|--------|-----------------------|
+| a    |        | **update ALL**        |
+| 1    | new    | Daylite iCal bug      |
+| 2    | done   | ✓ Upgrade to Daylite5 |
+| n    |        | **update NONE**       |
 
-Wait for a choice: a letter, a number, or a comma-separated list such as `1,3`. Only the chosen projects go on to Step 2.
+Wait for a choice: `a`, `n`, a number, or a comma-separated list such as `1,3`. Only the chosen projects go on to Step 2. `n` cancels the run with no edits and no undo records.
 
 ## Conventions
 
